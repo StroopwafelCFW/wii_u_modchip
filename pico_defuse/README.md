@@ -48,3 +48,7 @@ For consoles that don't need de_Fuse (e.g. ISFShax), `./build.sh pico_serial` bu
 ## RTC/SD-boot-only firmware (`pico_sdboot`)
 
 `./build.sh pico_sdboot` builds a firmware that does **not** de_Fuse (no fuse-timing reset sweep). On every console reset it only arms the EXI injector, which overrides the RTC read on the EXI bus so boot0 takes the SD boot path, then falls through to the serial monitor. Useful for consoles that are already de_Fused / otherwise boot SD, but should never glitch the fuses again.
+
+## Always-SD de_Fuse firmware (`pico_defuse_sd`)
+
+`./build.sh pico_defuse_sd` is like `pico_defuse`, but **every** de_Fuse attempt uses the EXI RTC/SD override — it never tries NAND/SLC, and never falls back to a normal boot if the SD card is invalid (it retries the sweep with the override instead). Unlike `pico_defuse`, which alternates injecting / non-injecting attempts per reset timing, this skips the duplicate non-injecting attempt entirely.

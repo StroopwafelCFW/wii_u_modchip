@@ -356,6 +356,11 @@ void de_fuse()
     {
         for (int which = 0; which < 2; which++)
         {
+#ifdef ALWAYS_SD_BOOT
+            // Every attempt already uses the SD override, so the second
+            // (non-injecting/NAND) attempt would be a duplicate. Skip it.
+            if (which) break;
+#endif
             only_zeros = 1;
             winner = 0;
             error_code = 0;
@@ -443,7 +448,11 @@ void de_fuse()
             }
 
             // Start EXI injection and deassert reset
+#ifdef ALWAYS_SD_BOOT
+            pio_sm_set_enabled(pio_exi, exi_inject_sm, true);
+#else
             pio_sm_set_enabled(pio_exi, exi_inject_sm, which ? false : true);
+#endif
             gpio_put(PIN_NRST, true);
 
             // Give it enough time to reach boot1, then
@@ -512,10 +521,14 @@ glitch_success:
 #ifndef DEFUSE_JTAG
     // TODO: do this after trying a NAND boot1?
     // If no SD card is inserted, or an invalid one is inserted, boot0 stalls.
+#ifndef ALWAYS_SD_BOOT
+    // SD-only builds skip this: next_wiiu_state stays NEEDS_DEFUSE, so the
+    // sweep retries with the SD override instead of falling back to NAND.
     if (!winner && error_code == 0x00 && !only_zeros) {
         printf("SD card not valid or not inserted, doing a normal boot.\n");
         do_normal_reset();
     }
+#endif
 
     if (!winner && only_zeros) {
         printf("[Pico] Wii U doesn't seem to be powered on?\n");
