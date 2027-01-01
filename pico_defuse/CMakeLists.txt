@@ -47,6 +47,20 @@ if (TARGET tinyusb_device)
     target_link_libraries(pico_serial PRIVATE pico_stdlib hardware_pio hardware_dma)
     pico_add_extra_outputs(pico_serial)
 
+    # RTC/SD-boot-only build: no de_Fuse glitching. On reset, only the EXI
+    # injector overrides the RTC read so boot0 boots from SD, then monitoring.
+    add_executable(pico_sdboot src/pico_defuse.c)
+    pico_generate_pio_header(pico_sdboot ${CMAKE_CURRENT_LIST_DIR}/src/pico_defuse.pio)
+    pico_set_program_name(pico_sdboot "pico_sdboot")
+    pico_set_program_version(pico_sdboot "0.1")
+    pico_set_binary_type(pico_sdboot copy_to_ram)
+    pico_enable_stdio_uart(pico_sdboot 0)
+    pico_enable_stdio_usb(pico_sdboot 1)
+    target_include_directories(pico_sdboot PRIVATE src)
+    target_compile_definitions(pico_sdboot PRIVATE SD_BOOT_ONLY=1)
+    target_link_libraries(pico_sdboot PRIVATE pico_stdlib hardware_pio hardware_dma)
+    pico_add_extra_outputs(pico_sdboot)
+
 elseif(PICO_ON_DEVICE)
     message(WARNING "not building because TinyUSB submodule is not initialized in the SDK")
-endif()
+endif()

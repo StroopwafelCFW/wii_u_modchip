@@ -526,6 +526,34 @@ glitch_success:
 #endif
 }
 
+#ifdef SD_BOOT_ONLY
+// RTC/SD-boot override only: no de_Fuse. Arm the EXI injector (which drives
+// the data lines high for the RTC read window, making boot0 take the SD boot
+// path) and do a single clean reset. No fuse-timing sweep, no winner check.
+void sd_boot()
+{
+    nrst_sense_set(false);
+
+    debug_gpio_monitor_parallel_program_init(pio, debug_gpio_monitor_parallel_sm, debug_gpio_monitor_parallel_offset, PIN_DEBUGLED_BASE, PIN_SERIALOUT_BASE, 1.0);
+    pio_sm_set_enabled(pio, debug_gpio_monitor_parallel_sm, true);
+    exi_inject_program_init(pio_exi, exi_inject_sm, exi_inject_offset, PIN_CLK, PIN_DATA_BASE, 1.0);
+
+    gpio_put(PIN_NRST, false);
+    for (int i = 0; i < 0x100; i++) {
+        __asm volatile ("\n");
+    }
+
+    pio_sm_set_enabled(pio_exi, exi_inject_sm, true);
+    gpio_put(PIN_NRST, true);
+
+    sleep_ms(200);
+    pio_sm_set_enabled(pio, debug_gpio_monitor_parallel_sm, false);
+    pio_sm_set_enabled(pio_exi, exi_inject_sm, false);
+
+    next_wiiu_state = WIIU_STATE_DEFUSED;
+}
+#endif
+
 void post_de_fuse()
 {
     // Switch to serial monitor and monitor NRST
@@ -737,6 +765,9 @@ void main()
 #ifdef SERIAL_ONLY
             // ISFShax console: no de_Fuse needed, just monitor serial
             next_wiiu_state = WIIU_STATE_DEFUSED;
+#elif defined(SD_BOOT_ONLY)
+            // No de_Fuse: just override the EXI RTC read to force SD boot.
+            sd_boot();
 #else
             de_fuse();
 #endif

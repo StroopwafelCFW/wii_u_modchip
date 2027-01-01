@@ -44,3 +44,7 @@ Apparently some people have managed to [shove entire SSDs](https://gbatemp.net/t
 ## Serial-only firmware (`pico_serial`)
 
 For consoles that don't need de_Fuse (e.g. ISFShax), `./build.sh pico_serial` builds the serial bridge without the glitching. The host can then reset the console by setting baud 1201, or reboot the Pico into BOOTSEL with baud 1200. See `picoterm.py` in the repository root.
+
+## RTC/SD-boot-only firmware (`pico_sdboot`)
+
+`./build.sh pico_sdboot` builds a firmware that does **not** de_Fuse (no fuse-timing reset sweep). On every console reset it only arms the EXI injector, which overrides the RTC read on the EXI bus so boot0 takes the SD boot path, then falls through to the serial monitor. Useful for consoles that are already de_Fused / otherwise boot SD, but should never glitch the fuses again.
