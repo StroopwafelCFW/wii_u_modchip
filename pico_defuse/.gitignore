@@ -8,10 +8,4 @@ pioasm-install
 cmake_install.cmake
 CMakeCache.txt
 Makefile
-pico_*.uf2
-pico_*.bin
-pico_*.elf
-pico_*.elf.map
-pico_*.hex
-pico_*.dis
-pico_defuse.pio.h
+output/

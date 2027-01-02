@@ -8,6 +8,8 @@ include(pico_sdk_import.cmake)
 
 project(pico_defuse C CXX ASM)
 
+set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/output)
+
 # Initialise the Raspberry Pi Pico SDK
 pico_sdk_init()
 
@@ -49,4 +51,4 @@ if (TARGET tinyusb_device)
 
 elseif(PICO_ON_DEVICE)
     message(WARNING "not building because TinyUSB submodule is not initialized in the SDK")
-endif()
+endif()
