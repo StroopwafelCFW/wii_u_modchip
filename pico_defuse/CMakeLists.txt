@@ -13,6 +13,10 @@ set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/output)
 # Initialise the Raspberry Pi Pico SDK
 pico_sdk_init()
 
+# turn on all compiler warnings 
+add_compile_options(-Wall -Wextra )
+
+
 add_executable(pico_defuse src/pico_defuse.c)
 
 pico_generate_pio_header(pico_defuse  
