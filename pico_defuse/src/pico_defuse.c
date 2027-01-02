@@ -660,7 +660,7 @@ void fallback_power_check()
     }
 }
 
-void main()
+int main()
 {
     fast_one_time_init();
 
@@ -759,4 +759,6 @@ void main()
             printf("[pico] Changed state: %s -> %s\n", WIIU_STATE_NAMES[wiiu_state], WIIU_STATE_NAMES[next_wiiu_state]);
         wiiu_state = next_wiiu_state;
     }
+
+    return 0;
 }
